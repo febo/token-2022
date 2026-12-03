@@ -12,8 +12,8 @@ use {
 
 #[cfg(feature = "dev-context-only-utils")]
 use {
-    solana_banks_client::BanksClient, solana_banks_interface::BanksTransactionResultWithSimulation,
-    solana_program_test::ProgramTestContext, tokio::sync::Mutex,
+    solana_program_test::{BanksClient, BanksTransactionResultWithSimulation, ProgramTestContext},
+    tokio::sync::Mutex,
 };
 
 type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;

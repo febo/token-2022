@@ -12,11 +12,7 @@ edition = { workspace = true }
 
 [features]
 default = ["display"]
-dev-context-only-utils = [
-    "dep:solana-banks-client",
-    "dep:solana-banks-interface",
-    "dep:solana-program-test",
-]
+dev-context-only-utils = ["dep:solana-program-test"]
 display = ["dep:solana-cli-output"]
 
 [dependencies]
@@ -37,7 +33,7 @@ solana-message = "5.0.0"
 solana-packet = "4.1.0"
 solana-program-error = "3.0.1"
 solana-program-pack = "3.1.0"
-solana-program-test = { version = "4.4.1", optional = true, features = ["agave-unstable-api"] }
+solana-program-test = { package = "mollusk-program-test", git = "https://github.com/febo/mollusk-program-test.git", optional = true }
 solana-rpc-client = "4.4.1"
 solana-rpc-client-api = "4.4.1"
 solana-signature = "3.5.2"
@@ -75,7 +71,7 @@ solana-keypair = "4.0.0"
 solana-msg = "3.1.0"
 solana-program = { version = "5.0.0", default-features = false }
 solana-program-option = "3.1.0"
-solana-program-test = { version = "4.4.1", features = ["agave-unstable-api"] }
+solana-program-test = { package = "mollusk-program-test", git = "https://github.com/febo/mollusk-program-test.git" }
 solana-pubkey = "4.3.0"
 solana-rent = "4.4.0"
 solana-sdk-ids = "3.1.0"

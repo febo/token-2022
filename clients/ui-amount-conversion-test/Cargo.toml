@@ -1,0 +1,23 @@
+[package]
+name = "spl-ui-amount-conversion-test"
+version = "0.1.0"
+description = "CPI test program for token UI amount conversions"
+authors = { workspace = true }
+repository = { workspace = true }
+license = { workspace = true }
+edition = { workspace = true }
+publish = false
+
+[dependencies]
+solana-account-info = "3.1.1"
+solana-address = "2.6.1"
+solana-cpi = "3.1.0"
+solana-program-entrypoint = "3.1.1"
+solana-program-error = "3.0.1"
+spl-token-2022-interface = { path = "../../interface" }
+
+[lib]
+crate-type = ["cdylib"]
+
+[lints]
+workspace = true

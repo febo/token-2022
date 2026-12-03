@@ -1,19 +1,11 @@
 mod program_test;
 use {
     program_test::{keypair_clone, TestContext, TokenContext},
-    solana_account_info::next_account_info,
-    solana_account_info::AccountInfo,
     solana_instruction::AccountMeta,
     solana_instruction::Instruction,
     solana_instruction_error::InstructionError,
     solana_keypair::Keypair,
-    solana_msg::msg,
-    solana_program::program::get_return_data,
-    solana_program::program::invoke,
-    solana_program_error::ProgramError,
-    solana_program_error::ProgramResult,
     solana_program_test::{
-        processor,
         tokio::{self, sync::Mutex},
         ProgramTest,
     },
@@ -25,7 +17,7 @@ use {
     spl_token_2022_interface::{
         error::TokenError,
         extension::{interest_bearing_mint::InterestBearingConfig, BaseStateWithExtensions},
-        instruction::{amount_to_ui_amount, ui_amount_to_amount, AuthorityType},
+        instruction::AuthorityType,
     },
     spl_token_client::token::{ExtensionInitializationParams, TokenError as TokenClientError},
     std::{convert::TryInto, sync::Arc},
@@ -241,56 +233,13 @@ async fn set_authority() {
     );
 }
 
-// test program to CPI into token to get ui amounts
-fn process_instruction(
-    _program_id: &Pubkey,
-    accounts: &[AccountInfo],
-    _input: &[u8],
-) -> ProgramResult {
-    let account_info_iter = &mut accounts.iter();
-    let mint_info = next_account_info(account_info_iter)?;
-    let token_program = next_account_info(account_info_iter)?;
-    // 10 tokens, with 9 decimal places
-    let test_amount = 10_000_000_000;
-    // "10" as an amount should be smaller than test_amount due to interest
-    invoke(
-        &ui_amount_to_amount(token_program.key, mint_info.key, "10")?,
-        &[mint_info.clone(), token_program.clone()],
-    )?;
-    let (_, return_data) = get_return_data().unwrap();
-    let amount = u64::from_le_bytes(return_data[0..8].try_into().unwrap());
-    msg!("amount: {}", amount);
-    if amount >= test_amount {
-        return Err(ProgramError::InvalidInstructionData);
-    }
-
-    // test_amount as a UI amount should be larger due to interest
-    invoke(
-        &amount_to_ui_amount(token_program.key, mint_info.key, test_amount)?,
-        &[mint_info.clone(), token_program.clone()],
-    )?;
-    let (_, return_data) = get_return_data().unwrap();
-    let ui_amount = String::from_utf8(return_data).unwrap();
-    msg!("ui amount: {}", ui_amount);
-    let float_ui_amount = ui_amount.parse::<f64>().unwrap();
-    if float_ui_amount <= 10.0 {
-        return Err(ProgramError::InvalidInstructionData);
-    }
-    Ok(())
-}
-
 #[tokio::test]
 async fn amount_conversions() {
     let rate_authority = Keypair::new();
     let mut program_test = ProgramTest::default();
     program_test.add_program("spl_token_2022", spl_token_2022_interface::id(), None);
-    program_test.prefer_bpf(false);
     let program_id = Pubkey::new_unique();
-    program_test.add_program(
-        "ui_amount_to_amount",
-        program_id,
-        processor!(process_instruction),
-    );
+    program_test.add_program("spl_ui_amount_conversion_test", program_id, None);
 
     let context = program_test.start_with_context().await;
     let payer = keypair_clone(&context.payer);
@@ -329,7 +278,7 @@ async fn amount_conversions() {
                 AccountMeta::new_readonly(*token.get_address(), false),
                 AccountMeta::new_readonly(spl_token_2022_interface::id(), false),
             ],
-            data: vec![],
+            data: vec![0], // Interest-bearing conversion checks
         }],
         Some(&payer.pubkey()),
         &[&payer],
