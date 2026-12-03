@@ -18,6 +18,7 @@ members = [
   "clients/cli",
   #"clients/rust", omitted from workspace until a real client is generated
   "clients/rust-legacy",
+  "clients/ui-amount-conversion-test",
   "confidential/ciphertext-arithmetic",
   "confidential/elgamal-registry",
   "confidential/elgamal-registry-interface",
